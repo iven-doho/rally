@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+/* v17 (ak), Iven 2026-12-29: the campaign goes offline at 11:59:00 PM Pacific, Dec 30, 2026. From then on this page opens the feeltaiwan.com
+   homepage instead (its pop-up says the campaign has ended); a tab still open at that moment moves too. rules.html / privacy.html stay up. */
+(function(){
+  var END = Date.parse('2026-12-30T23:59:00-08:00'), gone = false;
+  function go(){
+    if (gone || Date.now() < END) return; gone = true;
+    var q = location.search.slice(1).split('&').filter(function(p){ return p && !/^(preview|rally)=/.test(p); });   /* keep utm / click ids */
+    q.push('rally=ended');
+    location.replace('https://www.feeltaiwan.com/?' + q.join('&'));
+  }
+  go();
+  setInterval(go, 1000);
+  document.addEventListener('visibilitychange', go);
+  window.addEventListener('pageshow', function(){ gone = false; go(); });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rally Around Taiwan — Unfold Taiwan, Every Turn Reveals More</title>
 <!-- v17 (ss): description, canonical, Open Graph, Twitter card, theme colour, icons -->
@@ -1908,7 +1925,7 @@ const CONFIG = {
      is true (the launch target, make-deploy.py --launch): outside it the check-in form is replaced by a notice. This is only the client
      half of the fence — the Apps Script refuses register / progress / entry outside its OPENS / CLOSES script properties (backend/README.md). */
   opens: '2026-11-20T00:00:00-08:00',           // v17 (ss): Friday 2026-11-20 00:00 PT
-  closes: '2026-12-31T00:00:00-08:00',          // v17 (ss): exclusive — entries end 2026-12-30 11:59:59 PM PT (CONFIG.campaignEndText 'December 30, 2026')
+  closes: '2026-12-30T23:59:00-08:00',          // v17 (ak): exclusive — entries end 2026-12-30 11:59:00 PM PT (was 2026-12-31T00:00) (CONFIG.campaignEndText 'December 30, 2026')
   /* v17 (ss) — build-target flags (make-deploy.py sets them by asserted substitution; the values here are the dev / stage ones):
      enforceWindow  true on the launch target: early → the "not open yet" notice, over → the "ended" notice (also at Check In and ROLL)
      previewKey     ?preview=<key> on the launch target lets the team play before opening: campaign → '<campaign>-test' for every Sheet /
